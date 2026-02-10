@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حكايتنا - عبدالله & نور</title>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary-color: #ff4d6d; --bg-dark: #0a0a0a; --card-bg: #1a1a1a; }
+        body { margin: 0; background-color: var(--bg-dark); color: white; font-family: 'Tajawal', sans-serif; display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+        
+        #login-screen { position: fixed; inset: 0; background: var(--bg-dark); display: flex; justify-content: center; align-items: center; z-index: 2000; }
+        .login-box { text-align: center; background: var(--card-bg); padding: 30px; border-radius: 25px; border: 1px solid var(--primary-color); width: 85%; max-width: 350px; }
+        input { width: 90%; padding: 12px; margin: 15px 0; border-radius: 10px; border: 1px solid #444; background: #222; color: white; text-align: center; }
+        button { background: var(--primary-color); color: white; border: none; padding: 10px 30px; border-radius: 20px; font-weight: bold; cursor: pointer; }
+
+        #main-content { display: none; width: 90%; max-width: 450px; text-align: center; padding: 40px 0; }
+        .header-title { font-size: 1.8rem; margin: 10px 0; }
+        
+        .timer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 25px 0; }
+        .timer-item { background: var(--card-bg); padding: 12px; border-radius: 15px; border: 1px solid #333; }
+        .timer-value { font-size: 1.3rem; font-weight: bold; color: var(--primary-color); display: block; }
+
+        .message-row { background: var(--card-bg); padding: 15px; border-radius: 15px; margin-bottom: 10px; text-align: right; border-right: 4px solid var(--primary-color); font-size: 0.9rem; }
+
+        .icon-container { display: flex; justify-content: space-around; margin: 20px 0; }
+        .icon-btn { 
+            background: var(--card-bg); width: 60px; height: 60px; border-radius: 15px; 
+            display: flex; justify-content: center; align-items: center; font-size: 24px; 
+            cursor: pointer; border: 1px solid #444; transition: 0.3s;
+        }
+        #symbol-msg { display: none; background: var(--primary-color); padding: 15px; border-radius: 15px; margin-bottom: 20px; font-weight: bold; animation: fadeIn 0.5s; }
+
+        .quote-card { background: var(--card-bg); padding: 15px; border-radius: 15px; margin-bottom: 10px; border: 1px solid #333; font-style: italic; color: #eee; }
+
+        .gift-btn { background: none; border: 2px solid gold; color: gold; padding: 12px 25px; border-radius: 30px; margin-top: 30px; width: 100%; cursor: pointer; font-weight: bold; }
+
+        /* التعديل الجديد للرسالة الأخيرة لتطابق الصورة */
+        #surprise-overlay { 
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); 
+            z-index: 3000; padding: 20px; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .final-card { 
+            background: linear-gradient(180deg, #2a0a10 0%, #0a0a0a 100%);
+            padding: 40px 25px; border-radius: 40px; border: 1px solid #4a1a23;
+            max-width: 380px; text-align: center; position: relative; animation: slideUp 0.6s ease;
+        }
+        .final-card h3 { color: white; font-size: 1.8rem; margin-bottom: 25px; }
+        .final-card p { line-height: 1.8; font-size: 1rem; color: #ccc; margin-bottom: 25px; text-align: justify; }
+
+        .heart { position: fixed; top: -20px; color: var(--primary-color); font-size: 20px; z-index: 1000; animation: fall linear forwards; }
+        @keyframes fall { to { transform: translateY(100vh) rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { transform: translateY(100px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="login-screen">
+        <div class="login-box">
+            <h2 style="color: var(--primary-color);">للدخول.. ❤️</h2>
+            <p>اكتبي كلمة السر يا نوري</p>
+            <input type="text" id="passInput" placeholder="بحبك يا ...">
+            <button onclick="checkPass()">دخول</button>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <h1 class="header-title">حكايتنا ❤️</h1>
+        <div style="font-size: 1.4rem; color: #ff4d6d;">عبدالله & نور</div>
+        
+        <div class="timer-grid">
+            <div class="timer-item"><span class="timer-value" id="y">0</span><span>سنة</span></div>
+            <div class="timer-item"><span class="timer-value" id="m">0</span><span>شهر</span></div>
+            <div class="timer-item"><span class="timer-value" id="d">0</span><span>يوم</span></div>
+            <div class="timer-item"><span class="timer-value" id="h">0</span><span>ساعة</span></div>
+            <div class="timer-item"><span class="timer-value" id="mi">0</span><span>دقيقة</span></div>
+            <div class="timer-item"><span class="timer-value" id="s">0</span><span>ثانية</span></div>
+        </div>
+
+        <div class="message-row">🤝 هفضل سندك في كل وقت</div>
+        <div class="message-row">🛡️ هكون دايماً أمانك وضحكتك</div>
+        <div class="message-row">∞ حبنا ملوش نهاية.. وعد</div>
+
+        <div class="icon-container">
+            <div class="icon-btn" onclick="showSymbol('✉️', 'إنتي أجمل نعمة في حياتي يا نور')">✉️</div>
+            <div class="icon-btn" onclick="showSymbol('⭐', 'وجودك بيخلي الدنيا منورة دايماً')">⭐</div>
+            <div class="icon-btn" onclick="showSymbol('👑', 'إنتي ملكة قلبي للأبد')">👑</div>
+        </div>
+        <div id="symbol-msg"></div>
+
+        <div class="quote-card">🧡 أحلى صدفة في عمري يا نور</div>
+        <div class="quote-card">✨ ضحكتك هي حياتي</div>
+        <div class="quote-card">🌊 عالمي الخاص بيكي</div>
+        <div class="quote-card">💍 بموت فيكي يا نور</div>
+
+        <button class="gift-btn" onclick="showSurprise()">🎁 في مفاجأة أخيرة ليكي..</button>
+    </div>
+
+    <div id="surprise-overlay">
+        <div class="final-card">
+            <div style="font-size: 3rem; margin-bottom: 10px;">❤️</div>
+            <h3>ملكة قلبي.. ❤️</h3>
+            <p>
+                حبيبتي "نور".. عايز أقولك إن كل كلمة كتبتها هنا هي جزء صغير من اللي حاسه بيكي. إنتي مش بس حبيبتي، إنتي بنتي وصحبتي وأماني. هفضل دايماً جنبك، وهيفضل حبنا بيكبر كل يوم عن اللي قبله. ربنا يخليكي ليا يا أغلى من عمري.
+            </p>
+            <p style="text-align: center; font-weight: bold; color: var(--primary-color); font-size: 1.2rem;">بحبك يا نور.. للأبد ❤️</p>
+            <button style="margin-top: 25px; background: none; border: 1px solid #444; font-size: 0.8rem;" onclick="location.reload()">العودة للبداية</button>
+        </div>
+    </div>
+
+    <script>
+        function checkPass() {
+            if(document.getElementById("passInput").value === "بحبك يا عبدالله") {
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("main-content").style.display = "block";
+                document.getElementById("bg-music").play(); 
+                startApp();
+            } else { alert("كلمة السر غلط! حاولي تاني"); }
+        }
+
+        function showSymbol(icon, text) {
+            const display = document.getElementById("symbol-msg");
+            display.style.display = "block";
+            display.innerHTML = icon + " " + text;
+        }
+
+        function showSurprise() {
+            document.getElementById("surprise-overlay").style.display = "flex";
+        }
+
+        // تعديل العداد ليبدأ من سنتين
+        const start = new Date();
+        start.setFullYear(start.getFullYear() - 2); 
+
+        function update() {
+            const diff = new Date() - start;
+            document.getElementById("y").innerText = Math.floor(diff / 31536000000);
+            document.getElementById("m").innerText = Math.floor((diff % 31536000000) / 2592000000);
+            document.getElementById("d").innerText = Math.floor((diff % 2592000000) / 86400000);
+            document.getElementById("h").innerText = Math.floor((diff % 86400000) / 3600000);
+            document.getElementById("mi").innerText = Math.floor((diff % 3600000) / 60000);
+            document.getElementById("s").innerText = Math.floor((diff % 60000) / 1000);
+        }
+
+        function createHeart() {
+            const h = document.createElement("div");
+            h.classList.add("heart"); h.innerHTML = "❤️";
+            h.style.left = Math.random() * 100 + "vw";
+            h.style.animationDuration = Math.random() * 3 + 2 + "s";
+            document.body.appendChild(h);
+            setTimeout(() => h.remove(), 5000);
+        }
+
+        function startApp() {
+            setInterval(update, 1000);
+            setInterval(createHeart, 300);
+            update();
+        }
+    </script>
+</body>
+</html>
+
